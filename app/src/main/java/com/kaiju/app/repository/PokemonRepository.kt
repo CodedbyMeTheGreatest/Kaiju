@@ -8,7 +8,7 @@ class PokemonRepository(private val api: PokeApi) {
 
     private val Fichas = mutableMapOf<String, PokemonDto>()
 
-    @Throws(Exception::class) // Avisamos que puede lanzar error de conexión
+    @Throws(Exception::class)
     suspend fun buscar(nombre: String): PokemonDto? {
         val clave = nombre.lowercase().trim()
         Fichas[clave]?.let { return it }
