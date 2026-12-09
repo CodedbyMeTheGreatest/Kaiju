@@ -1,6 +1,7 @@
 package com.kaiju.app.model
 
 data class FormularioProductoEstado(
+    val id: Int = 0,
     val codigo: String = "",
     val nombre: String = "",
     val descripcion: String = "",
@@ -12,7 +13,10 @@ data class FormularioProductoEstado(
     val detalle: String = "",
     val pokemonNombre: String? = null,
     val errores: ErroresProducto = ErroresProducto()
-)
+) {
+    val esEdicion: Boolean
+        get() = id != 0
+}
 
 data class ErroresProducto(
     val errorCodigo: String? = null,

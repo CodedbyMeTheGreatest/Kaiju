@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.kaiju.app.model.CategoriaProducto
 import com.kaiju.app.model.EstadoBoton
@@ -43,13 +44,25 @@ import com.kaiju.app.viewmodel.FormularioProductoViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PantallaFormularioProductoEvento(viewModel: FormularioProductoViewModel, onVolver: () -> Unit){
+fun PantallaFormularioProductoEvento(
+    viewModel: FormularioProductoViewModel,
+    codProducto: String,
+    onVolver: () -> Unit){
     val estado by viewModel.estadoFormulario.collectAsState()
     val pokemonEasterEgg by viewModel.pokemonEasterEgg.collectAsState()
     var menuCategoria by remember { mutableStateOf(false) }
     var menuTipo by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val estadoBoton by viewModel.estadoBoton.collectAsState()
+
+    LaunchedEffect(codProducto) {
+        if(codProducto.isNotBlank()){
+            viewModel.cargarProducto(codProducto)
+        }else {
+            viewModel.limpiarFormulario()
+        }
+        if(estadoBoton == EstadoBoton.EXITOSO) haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+    }
 
     LaunchedEffect(estadoBoton) {
         if (estadoBoton == EstadoBoton.EXITOSO ) {
@@ -60,7 +73,7 @@ fun PantallaFormularioProductoEvento(viewModel: FormularioProductoViewModel, onV
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Agregar Producto") },
+                title = { Text(if (estado.esEdicion) "Editar Producto" else "Agregar Producto") },
                 navigationIcon = {
                     IconButton(onClick = onVolver)  {
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -80,32 +93,25 @@ fun PantallaFormularioProductoEvento(viewModel: FormularioProductoViewModel, onV
             verticalArrangement = Arrangement.spacedBy(8.dp)
 
         ) {
-            OutlinedTextField(
-                value = estado.codigo,
-                onValueChange = viewModel::actualizarCodigo,
-                label = { Text("Código") },
-                isError = estado.errores.errorCodigo != null,
-                supportingText = { estado.errores.errorCodigo?.let { Text(it) } },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+            CampoProducto(
+                valor = estado.codigo,
+                onCambio = viewModel::actualizarCodigo,
+                etiqueta = "Código",
+                error = estado.errores.errorCodigo
             )
-            OutlinedTextField(
-                value = estado.nombre,
-                onValueChange = viewModel::actualizarNombre,
-                label = { Text("Nombre") },
-                isError = estado.errores.errorNombre != null,
-                supportingText = { estado.errores.errorNombre?.let { Text(it) } },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+
+            CampoProducto(
+                valor = estado.nombre,
+                onCambio = viewModel::actualizarNombre,
+                etiqueta = "Nombre",
+                error = estado.errores.errorNombre
             )
-            OutlinedTextField(
-                value = estado.descripcion,
-                onValueChange = viewModel::actualizarDescripcion,
-                label = { Text("Descripción") },
-                isError = estado.errores.errorDescripcion != null,
-                supportingText = { estado.errores.errorDescripcion?.let { Text(it) } },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+
+            CampoProducto(
+                valor = estado.descripcion,
+                onCambio = viewModel::actualizarDescripcion,
+                etiqueta = "Descripción",
+                error = estado.errores.errorDescripcion
             )
 
             ExposedDropdownMenuBox(
@@ -121,7 +127,9 @@ fun PantallaFormularioProductoEvento(viewModel: FormularioProductoViewModel, onV
                     isError = estado.errores.errorCategoria != null,
                     supportingText = { estado.errores.errorCategoria?.let { Text(it) } },
                     singleLine = true,
-                    modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true).fillMaxWidth()
+                    modifier = Modifier
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true)
+                        .fillMaxWidth()
                 )
 
                 ExposedDropdownMenu(
@@ -174,56 +182,42 @@ fun PantallaFormularioProductoEvento(viewModel: FormularioProductoViewModel, onV
                 }
             }
 
-            OutlinedTextField(
-                value = estado.precio,
-                onValueChange = {valor -> viewModel.actualizarPrecio(valor)},
-                label = { Text("Precio") },
-                isError = estado.errores.errorPrecio != null,
-                supportingText = { estado.errores.errorPrecio?.let { Text(it) } },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number
-                ),
-                modifier = Modifier.fillMaxWidth()
+            CampoProducto(
+                valor = estado.precio,
+                onCambio = viewModel::actualizarPrecio,
+                etiqueta = "Precio",
+                error = estado.errores.errorPrecio,
+                teclado = KeyboardType.Number
             )
-            OutlinedTextField(
-                value = estado.stockActual,
-                onValueChange = {valor -> viewModel.actualizarStockActual(valor)},
-                label = { Text("Stock Actual") },
-                isError = estado.errores.errorStockActual != null,
-                supportingText = { estado.errores.errorStockActual?.let { Text(it) } },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number
-                ),
-                modifier = Modifier.fillMaxWidth()
+
+            CampoProducto(
+                valor = estado.stockActual,
+                onCambio = viewModel::actualizarStockActual,
+                etiqueta = "Stock Actual",
+                error = estado.errores.errorStockActual,
+                teclado = KeyboardType.Number
             )
-            OutlinedTextField(
-                value = estado.stockMinimo,
-                onValueChange = {valor -> viewModel.actualizarStockMinimo(valor)},
-                label = { Text("Stock Mínimo") },
-                isError = estado.errores.errorStockMinimo != null,
-                supportingText = { estado.errores.errorStockMinimo?.let { Text(it) } },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number
-                ),
-                modifier = Modifier.fillMaxWidth()
+
+            CampoProducto(
+                valor = estado.stockMinimo,
+                onCambio = viewModel::actualizarStockMinimo,
+                etiqueta = "Stock Mínimo",
+                error = estado.errores.errorStockMinimo,
+                teclado = KeyboardType.Number
             )
-            OutlinedTextField(
-                value = estado.detalle,
-                onValueChange = viewModel::actualizarDetalle,
-                label = { Text("Detalle") },
-                isError = estado.errores.errorDetalle != null,
-                supportingText = { estado.errores.errorDetalle?.let { Text(it) } },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+
+            CampoProducto(
+                valor = estado.detalle,
+                onCambio = viewModel::actualizarDetalle,
+                etiqueta = "Detalle",
+                error = estado.errores.errorDetalle
             )
+
             BotonGuardarAnimado(
                 estado = estadoBoton,
                 onClick = {
                     val guardado = viewModel.guardarProducto()
-                    if(!guardado){
+                    if (!guardado) {
                         haptic.performHapticFeedback(HapticFeedbackType.Reject)
                     }
                 },
@@ -234,8 +228,32 @@ fun PantallaFormularioProductoEvento(viewModel: FormularioProductoViewModel, onV
 
     pokemonEasterEgg?.let { pokemon ->
         PokemonEasterEgg(
-            pokemon = pokemon, // Le pasas el objeto completo
+            pokemon = pokemon,
             onDismiss = { viewModel.cerrarEasterEgg() }
         )
     }
+}
+
+@Composable
+private fun CampoProducto(
+    valor: String,
+    onCambio: (String) -> Unit,
+    etiqueta: String,
+    error: String?,
+    enabled: Boolean = true,
+    teclado: KeyboardType = KeyboardType.Text,
+    visualTransformation: VisualTransformation = VisualTransformation.None
+){
+    OutlinedTextField(
+        value = valor,
+        onValueChange = onCambio,
+        label = { Text(etiqueta) },
+        isError = error != null,
+        supportingText = { error?.let { Text(it) } },
+        enabled = enabled,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = teclado),
+        visualTransformation = visualTransformation,
+        modifier = Modifier.fillMaxWidth()
+    )
 }

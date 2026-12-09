@@ -65,15 +65,12 @@ import com.kaiju.app.viewmodel.SesionViewModelFactory
 fun AppNavHost(
     viewModelInicioSesion: InicioSesionViewModel = viewModel(factory = InicioSesionViewModelFactory(LocalContext.current)),
     sesion: SesionViewModel = viewModel(factory = SesionViewModelFactory(LocalContext.current)),
-    viewModelFormularioProducto: FormularioProductoViewModel = viewModel(factory = FormularioProductoViewModelFactory(
-                   LocalContext.current)),
+    viewModelFormularioProducto: FormularioProductoViewModel = viewModel(factory = FormularioProductoViewModelFactory(LocalContext.current)),
     viewModelFormularioMovimiento: FormularioMovimientoViewModel =
         viewModel(factory = FormularioMovimientoViewModelFactory(LocalContext.current)),
-    viewModelListaProductos: ListaProductosViewModel = viewModel(factory = ListaProductosViewModelFactory(
-                   LocalContext.current)), viewModelAlertas: AlertasViewModel = viewModel(factory = AlertasViewModelFactory(
-        LocalContext.current
-    )
-    )
+    viewModelListaProductos: ListaProductosViewModel = viewModel(factory = ListaProductosViewModelFactory(LocalContext.current)),
+    viewModelAlertas: AlertasViewModel = viewModel(factory = AlertasViewModelFactory(
+        LocalContext.current))
 
     ) {
     val navController = rememberNavController()
@@ -179,7 +176,7 @@ fun AppNavHost(
             composable(Rutas.Catalogo.ruta){
                 val alAgregar: (() -> Unit)? =
                     if (rol?.puedeGestionarProductos()==true){
-                        {navController.navigate(Rutas.GestionProducto.ruta)}
+                        {navController.navigate(Rutas.GestionProducto.crearRuta())}
                     } else null
                 PantallaListaProductos(
                     viewModel =  viewModelListaProductos,
@@ -187,9 +184,22 @@ fun AppNavHost(
                     onProductoClick = { codigoProducto -> navController.navigate(Rutas.DetalleProducto.crearRuta(codigoProducto)) }
                 )
             }
-            composable(Rutas.GestionProducto.ruta){
+            composable(
+                route = Rutas.GestionProducto.ruta,
+                arguments = listOf(
+                    navArgument("codProducto") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    }
+                )
+                ){ backStack ->
+                val codProducto = backStack.arguments?.getString("codProducto") ?: ""
                 if (rol?.puedeGestionarProductos()==true){
-                    PantallaFormularioProductoEvento(viewModelFormularioProducto, onVolver = {navController.popBackStack()})
+                    PantallaFormularioProductoEvento(
+                        viewModelFormularioProducto,
+                        onVolver = { navController.popBackStack() },
+                        codProducto = codProducto
+                    )
                 }
             }
             composable(Rutas.GestionMovimiento.ruta){
@@ -208,8 +218,14 @@ fun AppNavHost(
                 backStack ->
                 val codigoProducto = backStack.arguments?.getString("codigoProducto")
                 val detalleViewModel: DetalleProductoViewModel = viewModel(factory = DetalleProductoViewModelFactory(context, codigoProducto!!))
+
+                val alEditar: (() -> Unit)? = if (rol?.puedeGestionarProductos() == true) {
+                    { navController.navigate(Rutas.GestionProducto.crearRuta(codigoProducto)) }
+                } else null
+
                 PantallaDetalleProducto(
                     viewModel = detalleViewModel,
+                    onEditar = alEditar,
                     onVolver = { navController.popBackStack() })
             }
             composable(Rutas.Alertas.ruta) {

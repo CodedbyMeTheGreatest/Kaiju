@@ -1,8 +1,8 @@
 package com.kaiju.app.database
 
 import androidx.room.Dao
-import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Upsert
 import com.kaiju.app.model.Producto
 import kotlinx.coroutines.flow.Flow
 
@@ -20,7 +20,7 @@ interface ProductoDao {
     @Query("SELECT * FROM productos WHERE nombre LIKE '%' || :query || '%' ORDER BY nombre ASC")
     fun buscarProducto(query: String): Flow<List<Producto>>
 
-    @Insert
+    @Upsert
     suspend fun insertar(producto: Producto)
 
     //@Delete

@@ -43,6 +43,7 @@ import kotlin.Unit
 @Composable
 fun PantallaDetalleProducto(
         viewModel:DetalleProductoViewModel,
+        onEditar: (() -> Unit)? = null,
         onVolver: () -> Unit
 ) {
     val estado by viewModel.estadoDetalleProducto.collectAsState()
@@ -89,7 +90,7 @@ fun PantallaDetalleProducto(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item {
-                        TarjetaFichaProducto(producto = producto)
+                        TarjetaFichaProducto(producto = producto, onEditar = { onEditar?.invoke() })
                     }
 
                     if (estado.errorConexionPokemon) {

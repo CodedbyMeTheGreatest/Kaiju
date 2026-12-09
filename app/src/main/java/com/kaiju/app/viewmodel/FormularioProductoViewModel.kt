@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -31,6 +32,10 @@ class FormularioProductoViewModel(
     private val _estadoFormulario = MutableStateFlow(FormularioProductoEstado())
 
     val estadoFormulario: StateFlow<FormularioProductoEstado> = _estadoFormulario.asStateFlow()
+
+    private val _mensajeError = MutableStateFlow<String?>(null)
+    val mensajeError: StateFlow<String?> = _mensajeError.asStateFlow()
+
 
     private val productos: StateFlow<List<Producto>> = repositorioProducto.productos.stateIn(
         scope = viewModelScope,
@@ -59,6 +64,36 @@ class FormularioProductoViewModel(
 
     fun actualizarDetalle(valor: String) = _estadoFormulario.update { it.copy(detalle = valor) }
 
+    fun limpiarError() {
+        _mensajeError.value = null
+    }
+
+    fun cargarProducto(codigo: String) {
+        viewModelScope.launch {
+            try{
+                val producto = repositorioProducto.obtenerPorCodigo(codigo).firstOrNull()
+
+                if(producto != null){
+                    _estadoFormulario.value = FormularioProductoEstado(
+                        id = producto.id,
+                        codigo = producto.codigo,
+                        nombre = producto.nombre,
+                        descripcion = producto.descripcion,
+                        categoria = producto.categoria,
+                        tipo = producto.tipo,
+                        precio = producto.precio.toString(),
+                        stockActual = producto.stockActual.toString(),
+                        stockMinimo = producto.stockMinimo.toString(),
+                        detalle = producto.detalle
+                    )
+                }
+            } catch (e: Exception){
+                _mensajeError.value = e.message ?: "No se pudo cargar el producto"
+
+            }
+        }
+    }
+
     fun validarFormulario(): Boolean {
         val estado = _estadoFormulario.value
         val listaProductos = productos.value
@@ -69,7 +104,7 @@ class FormularioProductoViewModel(
 
         val errorCodigo =  when {
             estado.codigo.isBlank() -> "El código es obligatorio"
-            listaProductos.any { it.codigo == estado.codigo } -> "El código ya existe"
+            listaProductos.any { it.codigo == estado.codigo.trim() && it.id != estado.id } -> "El código ya existe"
             else -> null
         }
 
@@ -124,6 +159,7 @@ class FormularioProductoViewModel(
         val estado = _estadoFormulario.value
 
         val nuevoProducto = Producto(
+            id = estado.id,
             codigo = estado.codigo.trim(),
             nombre = estado.nombre.trim(),
             descripcion = estado.descripcion.trim(),
@@ -168,5 +204,9 @@ class FormularioProductoViewModel(
     }
     fun cerrarEasterEgg() {
         _pokemonEasterEgg.value = null
+    }
+
+    fun limpiarFormulario() {
+        _estadoFormulario.value = FormularioProductoEstado()
     }
 }

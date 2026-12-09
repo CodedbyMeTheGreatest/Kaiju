@@ -3,7 +3,9 @@ package com.kaiju.app.navigation
 sealed class Rutas(val ruta: String) {
     object InicioSesion: Rutas("Inicio Sesión")
     object Catalogo: Rutas("Catálogo")
-    object GestionProducto: Rutas("Gestión Producto")
+    data object GestionProducto : Rutas("gestion_producto?codProducto={codProducto}") {
+        fun crearRuta(codProducto: String = "") = "gestion_producto?codProducto=$codProducto"
+    }
     object GestionMovimiento: Rutas("Gestión Movimiento")
 
     object DetalleProducto : Rutas("DetalleProducto/{codigoProducto}") {
