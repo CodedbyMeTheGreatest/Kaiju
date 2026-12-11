@@ -54,7 +54,8 @@ class InicioSesionViewModel(
             resultado.onSuccess { response ->
                 _cargando.value = false
                 _estadoFormulario.value = FormularioCuentaEstado()
-                onSuccess(response.token, response.usuario)
+                val tokenSeguro = response.token.takeIf { !it.isNullOrBlank() }?: "sesion-cookie"
+                onSuccess(tokenSeguro, response.usuario)
             }.onFailure { error ->
                 _cargando.value = false
                 _estadoFormulario.update {
