@@ -200,6 +200,8 @@ fun AppNavHost(
                         onVolver = { navController.popBackStack() },
                         codProducto = codProducto
                     )
+                } else {
+                    LaunchedEffect(Unit) { navController.popBackStack() }
                 }
             }
             composable(Rutas.GestionMovimiento.ruta){

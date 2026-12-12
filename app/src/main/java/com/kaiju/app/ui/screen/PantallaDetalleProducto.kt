@@ -44,8 +44,7 @@ import kotlin.Unit
 fun PantallaDetalleProducto(
         viewModel:DetalleProductoViewModel,
         onEditar: (() -> Unit)? = null,
-        onVolver: () -> Unit
-) {
+        onVolver: () -> Unit) {
     val estado by viewModel.estadoDetalleProducto.collectAsState()
 
     Scaffold(
@@ -90,7 +89,7 @@ fun PantallaDetalleProducto(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item {
-                        TarjetaFichaProducto(producto = producto, onEditar = { onEditar?.invoke() })
+                        TarjetaFichaProducto(producto = producto, onEditar = onEditar)
                     }
 
                     if (estado.errorConexionPokemon) {

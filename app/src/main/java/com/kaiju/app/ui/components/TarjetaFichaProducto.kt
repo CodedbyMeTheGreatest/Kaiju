@@ -30,7 +30,7 @@ import com.kaiju.app.model.Producto
 @Composable
 fun TarjetaFichaProducto(
     producto: Producto,
-    onEditar: () -> Unit
+    onEditar: (() -> Unit)?
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
