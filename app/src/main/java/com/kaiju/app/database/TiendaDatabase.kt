@@ -5,6 +5,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.kaiju.app.model.Movimiento
 import com.kaiju.app.model.Producto
 
@@ -18,6 +20,12 @@ abstract class TiendaDatabase : RoomDatabase() {
 
     companion object{
         @Volatile private var instancia: TiendaDatabase? = null
+
+        val MIGRATION_1_2 = object: Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE productos ADD COLUMN pokemonNombre TEXT")
+            }
+        }
             fun obtenerInstancia(contexto: Context): TiendaDatabase {
                 return instancia ?: synchronized(this) {
                     val instance = Room.databaseBuilder(
@@ -25,8 +33,8 @@ abstract class TiendaDatabase : RoomDatabase() {
                         TiendaDatabase::class.java,
                         "tienda.db"
                     )
-                    .fallbackToDestructiveMigration(true)
-                    .build()
+                        .addMigrations(MIGRATION_1_2)
+                        .build()
                     instancia = instance
                     instance
             }
