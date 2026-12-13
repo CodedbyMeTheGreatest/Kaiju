@@ -91,6 +91,19 @@ class UsuarioRepository(private val api: UsuarioApi) {
         }
     }
 
+    suspend fun activarUsuario(token: String, id: Int): Result<Unit> {
+        return try {
+            val response = api.activarUsuario("Bearer $token", id)
+            if (response.isSuccessful) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception(mensajeDeError(response, "No se pudo reactivar el usuario")))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     private fun mensajeDeError(response: Response<*>, porDefecto: String): String =
         try {
             JsonParser.parseString(response.errorBody()?.string())
