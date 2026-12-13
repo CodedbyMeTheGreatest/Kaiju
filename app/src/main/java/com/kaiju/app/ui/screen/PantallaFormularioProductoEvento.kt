@@ -10,6 +10,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Money
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -30,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.input.KeyboardType
@@ -54,6 +62,7 @@ fun PantallaFormularioProductoEvento(
     var menuTipo by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val estadoBoton by viewModel.estadoBoton.collectAsState()
+    val errores = estado.errores
 
     LaunchedEffect(codProducto) {
         if(codProducto.isNotBlank()){
@@ -97,12 +106,14 @@ fun PantallaFormularioProductoEvento(
                 valor = estado.codigo,
                 onCambio = viewModel::actualizarCodigo,
                 etiqueta = "Código",
+                icono = Icons.Default.Add,
                 error = estado.errores.errorCodigo
             )
 
             CampoProducto(
                 valor = estado.nombre,
                 onCambio = viewModel::actualizarNombre,
+                icono = Icons.Default.ShoppingCart,
                 etiqueta = "Nombre",
                 error = estado.errores.errorNombre
             )
@@ -110,6 +121,7 @@ fun PantallaFormularioProductoEvento(
             CampoProducto(
                 valor = estado.descripcion,
                 onCambio = viewModel::actualizarDescripcion,
+                icono = Icons.Default.Description,
                 etiqueta = "Descripción",
                 error = estado.errores.errorDescripcion
             )
@@ -124,6 +136,7 @@ fun PantallaFormularioProductoEvento(
                     readOnly = true,
                     label = { Text("Categoría") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = menuCategoria) },
+                    leadingIcon = { Icon(Icons.Default.List, contentDescription = null) },
                     isError = estado.errores.errorCategoria != null,
                     supportingText = { estado.errores.errorCategoria?.let { Text(it) } },
                     singleLine = true,
@@ -158,6 +171,7 @@ fun PantallaFormularioProductoEvento(
                     readOnly = true,
                     label = { Text("Tipo") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = menuTipo) },
+                    leadingIcon = { Icon(Icons.Default.List, contentDescription = null) },
                     isError = estado.errores.errorTipoProducto != null,
                     supportingText = { estado.errores.errorTipoProducto?.let { Text(it) } },
                     singleLine = true,
@@ -186,6 +200,7 @@ fun PantallaFormularioProductoEvento(
                 valor = estado.precio,
                 onCambio = viewModel::actualizarPrecio,
                 etiqueta = "Precio",
+                icono = Icons.Default.Money,
                 error = estado.errores.errorPrecio,
                 teclado = KeyboardType.Number
             )
@@ -194,6 +209,7 @@ fun PantallaFormularioProductoEvento(
                 valor = estado.stockActual,
                 onCambio = viewModel::actualizarStockActual,
                 etiqueta = "Stock Actual",
+                icono = Icons.Default.Add,
                 error = estado.errores.errorStockActual,
                 teclado = KeyboardType.Number
             )
@@ -202,6 +218,7 @@ fun PantallaFormularioProductoEvento(
                 valor = estado.stockMinimo,
                 onCambio = viewModel::actualizarStockMinimo,
                 etiqueta = "Stock Mínimo",
+                icono = Icons.Default.Warning,
                 error = estado.errores.errorStockMinimo,
                 teclado = KeyboardType.Number
             )
@@ -210,6 +227,7 @@ fun PantallaFormularioProductoEvento(
                 valor = estado.detalle,
                 onCambio = viewModel::actualizarDetalle,
                 etiqueta = "Detalle",
+                icono = Icons.Default.Edit,
                 error = estado.errores.errorDetalle
             )
 
@@ -241,6 +259,7 @@ private fun CampoProducto(
     etiqueta: String,
     error: String?,
     enabled: Boolean = true,
+    icono: ImageVector,
     teclado: KeyboardType = KeyboardType.Text,
     visualTransformation: VisualTransformation = VisualTransformation.None
 ){
@@ -251,6 +270,11 @@ private fun CampoProducto(
         isError = error != null,
         supportingText = { error?.let { Text(it) } },
         enabled = enabled,
+        leadingIcon = { Icon(icono, contentDescription = null) },
+        trailingIcon = {
+            if (error != null)
+                Icon(Icons.Default.Warning, contentDescription = "Error")
+        },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = teclado),
         visualTransformation = visualTransformation,

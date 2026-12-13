@@ -10,6 +10,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Password
+import androidx.compose.material.icons.filled.PermIdentity
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -31,10 +38,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.kaiju.app.model.EstadoBoton
@@ -69,7 +76,9 @@ fun PantallaFormularioUsuario(
                 title = { Text(if (estado.esEdicion) "Editar usuario" else "Agregar usuario") },
                 navigationIcon = {
                     IconButton(onClick = onVolver) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Volver")
                     }
                 }
             )
@@ -83,16 +92,44 @@ fun PantallaFormularioUsuario(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            CampoUsuario(estado.run, viewModel::actualizarRun, "RUN (sin puntos ni guion)",
-                estado.errores.errorRun, enabled = !estado.esEdicion)
-            CampoUsuario(estado.nombre, viewModel::actualizarNombre, "Nombre", estado.errores.errorNombre)
-            CampoUsuario(estado.apellidos, viewModel::actualizarApellidos, "Apellidos", estado.errores.errorApellidos)
-            CampoUsuario(estado.email, viewModel::actualizarEmail, "Correo",
-                estado.errores.errorEmail, teclado = KeyboardType.Email)
+            CampoUsuario(
+                estado.run,
+                viewModel::actualizarRun,
+                "RUN (sin puntos ni guion)",
+                estado.errores.errorRun,
+                enabled = !estado.esEdicion,
+                icono = Icons.Default.PermIdentity,
+            )
+            CampoUsuario(
+                estado.nombre,
+                viewModel::actualizarNombre,
+                "Nombre",
+                estado.errores.errorNombre,
+                icono = Icons.Default.AccountCircle,
+            )
+            CampoUsuario(
+                estado.apellidos,
+                viewModel::actualizarApellidos,
+                "Apellidos",
+                estado.errores.errorApellidos,
+                icono = Icons.Default.AccountCircle,
+            )
+            CampoUsuario(
+                estado.email,
+                viewModel::actualizarEmail,
+                "Correo",
+                estado.errores.errorEmail,
+                teclado = KeyboardType.Email,
+                icono = Icons.Default.Email,
+            )
             if (!estado.esEdicion) {
-                CampoUsuario(estado.password, viewModel::actualizarPassword, "Contraseña",
-                    estado.errores.errorPassword, visualTransformation = PasswordVisualTransformation()
-                )
+                CampoUsuario(
+                    estado.password,
+                    viewModel::actualizarPassword,
+                    "Contraseña",
+                    estado.errores.errorPassword,
+                    icono = Icons.Default.Password
+                    )
             }
 
             ExposedDropdownMenuBox(expanded = menuRol, onExpandedChange = { menuRol = !menuRol }) {
@@ -102,6 +139,7 @@ fun PantallaFormularioUsuario(
                     readOnly = true,
                     label = { Text("Rol") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = menuRol) },
+                    leadingIcon = { Icon(Icons.Default.List, contentDescription = null) },
                     isError = estado.errores.errorTipo != null,
                     supportingText = { estado.errores.errorTipo?.let { Text(it) } },
                     singleLine = true,
@@ -122,8 +160,12 @@ fun PantallaFormularioUsuario(
                 }
             }
 
-            CampoUsuario(estado.fechaNacimiento, viewModel::actualizarFechaNacimiento,
-                "Fecha de nacimiento (AAAA-MM-DD)", estado.errores.errorFechaNacimiento)
+            CampoUsuario(
+                valor = estado.fechaNacimiento,
+                onCambio = viewModel::actualizarFechaNacimiento,
+                etiqueta = "Fecha de nacimiento (AAAA-MM-DD)",
+                icono = Icons.Default.DateRange,
+                error = estado.errores.errorFechaNacimiento)
 
             mensajeError?.let {
                 Text(it, color = MaterialTheme.colorScheme.error)
@@ -148,6 +190,7 @@ private fun CampoUsuario(
     etiqueta: String,
     error: String?,
     enabled: Boolean = true,
+    icono: ImageVector,
     teclado: KeyboardType = KeyboardType.Text,
     visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
@@ -158,6 +201,11 @@ private fun CampoUsuario(
         isError = error != null,
         supportingText = { error?.let { Text(it) } },
         enabled = enabled,
+        leadingIcon = { Icon(icono, contentDescription = null) },
+        trailingIcon = {
+            if (error != null)
+                Icon(Icons.Default.Warning, contentDescription = "Error")
+        },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = teclado),
         visualTransformation = visualTransformation,

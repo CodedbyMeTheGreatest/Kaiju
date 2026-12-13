@@ -108,7 +108,12 @@ class FormularioProductoViewModel(
             else -> null
         }
 
-        val errorNombre =  if(estado.nombre.isBlank()) "El nombre es obligatorio"  else null
+        val errorNombre = when{
+            estado.nombre.isBlank() -> "El nombre es obligatorio"
+            estado.nombre.length < 3 -> "El nombre debe tener al menos 3 caracteres"
+            else -> null
+        }
+
         val errorDescripcion =  if(estado.descripcion.isBlank()) "La descripción es obligatoria"  else null
 
         val errorCategoria =  if(estado.categoria == null) "La categoría es obligatoria"  else null
