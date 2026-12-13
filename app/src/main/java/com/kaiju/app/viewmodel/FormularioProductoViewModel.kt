@@ -179,7 +179,7 @@ class FormularioProductoViewModel(
         viewModelScope.launch {
             _estadoBoton.value = EstadoBoton.CARGANDO
             try{
-                delay(800.milliseconds)
+                delay(600.milliseconds)
 
                 val pokemonDetectado = repositorioPokemon.detectarEnTexto(nuevoProducto.nombre)
                     ?: repositorioPokemon.detectarEnTexto(nuevoProducto.descripcion)
@@ -194,11 +194,11 @@ class FormularioProductoViewModel(
                     _pokemonEasterEgg.value = pokemonDetectado
                 } else {
                     _estadoBoton.value = EstadoBoton.EXITOSO
-                    delay(1200.milliseconds)
+                    delay(700.milliseconds)
                     _estadoBoton.value = EstadoBoton.INACTIVO
                 }
 
-                delay(1200.milliseconds)
+                delay(700.milliseconds)
                 _estadoFormulario.value = FormularioProductoEstado()
             }catch(e: Exception) {
                 _estadoBoton.value = EstadoBoton.INACTIVO
