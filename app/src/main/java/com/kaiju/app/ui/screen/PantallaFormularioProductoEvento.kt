@@ -62,8 +62,6 @@ fun PantallaFormularioProductoEvento(
     var menuTipo by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val estadoBoton by viewModel.estadoBoton.collectAsState()
-    val errores = estado.errores
-
     LaunchedEffect(codProducto) {
         if(codProducto.isNotBlank()){
             viewModel.cargarProducto(codProducto)
