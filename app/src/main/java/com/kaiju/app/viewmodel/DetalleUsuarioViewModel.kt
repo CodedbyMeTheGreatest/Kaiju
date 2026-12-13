@@ -37,4 +37,12 @@ class DetalleUsuarioViewModel(private val repository: UsuarioRepository) : ViewM
                 .onFailure { _mensajeError.value = it.message ?: "No se pudo eliminar el usuario" }
         }
     }
+
+    fun activar(token: String, id: Int, onExito: () -> Unit) {
+        viewModelScope.launch {
+            repository.activarUsuario(token, id)
+                .onSuccess { onExito() }
+                .onFailure { _mensajeError.value = it.message ?: "No se pudo reactivar el usuario" }
+        }
+    }
 }

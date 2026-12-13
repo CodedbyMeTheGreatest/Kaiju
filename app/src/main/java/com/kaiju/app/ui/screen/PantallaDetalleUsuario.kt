@@ -73,6 +73,14 @@ fun PantallaDetalleUsuario(
                     onEditar = { onEditar(idUsuario) },
                     onEliminar = { confirmarEliminar = true }
                 )
+                if (!u.activo) {
+                    TextButton(
+                        onClick = { viewModel.activar(token, idUsuario, onExito = onVolver) },
+                        modifier = Modifier.padding(top = 8.dp)
+                    ) {
+                        Text("Reactivar usuario")
+                    }
+                }
             }
             error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
