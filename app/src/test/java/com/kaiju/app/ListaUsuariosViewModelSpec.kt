@@ -56,7 +56,7 @@ class ListaUsuariosViewModelSpec : FunSpec({
         Usuario::class.java
     )
 
-    test("cargarUsuarios filtra inactivos y roles nulos, y usuariosFiltrados aplica busqueda y rol") {
+    test("cargarUsuarios filtra roles nulos y conserva inactivos, y usuariosFiltrados aplica busqueda y rol") {
         val repo = mockk<UsuarioRepository>()
         coEvery { repo.listarUsuarios("token-123") } returns Result.success(
             listOf(admin, vendedor, inactivo, clienteExterno)
@@ -70,7 +70,7 @@ class ListaUsuariosViewModelSpec : FunSpec({
             advanceUntilIdle()
 
             vm.cargando.value shouldBe false
-            vm.usuariosFiltrados.value.shouldContainExactly(admin, vendedor)
+            vm.usuariosFiltrados.value.shouldContainExactly(admin, vendedor, inactivo)
 
             // Filtro apellido
             vm.alCambiarQueryBusqueda("done")
@@ -81,7 +81,7 @@ class ListaUsuariosViewModelSpec : FunSpec({
             vm.alCambiarQueryBusqueda("")
             vm.alCambiarFiltroTipo(RolUsuario.ADMINISTRADOR)
             advanceUntilIdle()
-            vm.usuariosFiltrados.value.shouldContainExactly(admin)
+            vm.usuariosFiltrados.value.shouldContainExactly(admin, inactivo)
 
             vm.alCambiarFiltroTipo(null)
             coEvery { repo.listarUsuarios("token-123") } returns Result.success(
@@ -90,7 +90,7 @@ class ListaUsuariosViewModelSpec : FunSpec({
             vm.cargarUsuarios("token-123")
             advanceUntilIdle()
 
-            vm.usuariosFiltrados.value.size shouldBe 1
+            vm.usuariosFiltrados.value.size shouldBe 2
             vm.usuariosFiltrados.value.first().nombre shouldBe "John Editado"
 
             job.cancel()
