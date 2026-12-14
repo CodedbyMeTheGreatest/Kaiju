@@ -58,6 +58,13 @@ class PantallaInicioSesionTest {
             ): Response<Unit> {
                 TODO("Not yet implemented")
             }
+
+            override suspend fun activarUsuario(
+                token: String,
+                id: Int
+            ): Response<Unit> {
+                TODO("Not yet implemented")
+            }
         }
     }
 
