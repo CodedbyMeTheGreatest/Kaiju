@@ -53,7 +53,7 @@ Al ingresar los datos de un producto a registrar, si se encuentra el nombre de u
 # Cómo ejecutar el proyecto
 1. **Clonar el repositorio:**
    ```bash
-   git clone [https://github.com/CodedbyMeTheGreatest/Kaiju.git](https://github.com/CodedbyMeTheGreatest/Kaiju.git)
+   git clone https://github.com/CodedbyMeTheGreatest/Kaiju.git
 
 
 2. **Levantar el Backend:**
@@ -84,5 +84,6 @@ Evidencia de la generación del paquete de distribución firmado (`app-release.a
 * **Drive:** https://drive.google.com/drive/u/2/folders/15_3Bf4qJ-SKR9NN41rxbhOCLvFJ9e2WN
 * **Trello:** https://trello.com/b/xTEVOLtZ/kaijugrupox
 * **Video de Presentación:** https://drive.google.com/file/d/1fKcFJaGFZK9VO1KCzHqrzOYDiuser99e/view?usp=drive_link
+* **Informe Técnico:** https://docs.google.com/document/d/1L2k9RfGqEp42IQEo8yVlZV8T34xRAnUYI1kx_y2wQu0/edit?usp=drive_link
 * **Informe de Cobertura:** https://docs.google.com/document/d/1VH1ZUXfDGuofR_uNbjt4TLt4PlO-xdeL6cTGu4X5biA/edit?usp=sharing
 
