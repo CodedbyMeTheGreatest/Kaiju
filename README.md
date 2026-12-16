@@ -81,6 +81,8 @@ Evidencia de la generación del paquete de distribución firmado (`app-release.a
 
 # Links
 
-* **Drive:** https://drive.google.com/drive/u/2/folders/15_3Bf4qJ-SKR9NN41rxbhOCLvFJ9e2WN (bocetos, plantilla del caso y documentación).
-* **Trello:** https://trello.com/b/xTEVOLtZ/kaijugrupox (tablero de organización del equipo).
+* **Drive:** https://drive.google.com/drive/u/2/folders/15_3Bf4qJ-SKR9NN41rxbhOCLvFJ9e2WN
+* **Trello:** https://trello.com/b/xTEVOLtZ/kaijugrupox
+* **Video de Presentación:** https://drive.google.com/file/d/1fKcFJaGFZK9VO1KCzHqrzOYDiuser99e/view?usp=drive_link
+* **Informe de Cobertura:** https://docs.google.com/document/d/1VH1ZUXfDGuofR_uNbjt4TLt4PlO-xdeL6cTGu4X5biA/edit?usp=sharing
 
